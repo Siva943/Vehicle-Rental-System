@@ -1,0 +1,153 @@
+{% extends "home.html" %}
+{% block main %}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Vehicle</title>
+  <style>
+    body {
+      background: #f0f4f8;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .booking-container {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      max-width: 650px;
+      width: 100%;
+      margin: 50px auto;
+    }
+
+    .booking-container h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #2c3e50;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: 0.3s ease;
+    }
+
+    .form-group input:focus {
+      border-color: #3498db;
+    }
+
+    .form-group .readonly {
+      background-color: #f1f1f1;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background-color: #3498db;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: #2980b9;
+    }
+
+    .info-box {
+      font-size: 15px;
+      color: #555;
+      margin-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="booking-container">
+    {% if messages %}
+    {% for message in messages %}
+   <center> <p class="alert alert-success">{{message}}</p></center>
+    {% endfor %}
+    {% endif %}
+    <h2>Book Vehicle for Rent</h2>
+    <form id="rentForm" action="{% url 'bookvehicle' id %}" enctype="multipart/form-data" method="post">
+        {% csrf_token %}
+      {% for vehicle in vehicles %}
+        
+
+      <div class="form-group">
+        <label for="vehicleName">Company Name</label>
+        <input type="text" id="vehicleName" name="vehicleName" value="{{ vehicle.company.full_name }}" readonly class="readonly" />
+      </div>
+      <!-- Vehicle Name -->
+      <div class="form-group">
+        <label for="vehicleName">Vehicle Name</label>
+        <input type="text" id="vehicleName" name="vehicleName" value="{{ vehicle.vehiclename }}" readonly class="readonly" />
+      </div>
+
+      <!-- Vehicle Type -->
+      <div class="form-group">
+        <label for="vehicleType">Vehicle Type</label>
+        <input type="text" id="vehicleType" name="vehicleType" value="{{ vehicle.vehicletype }}" readonly class="readonly" />
+      </div>
+
+      <!-- Rent Per Hour -->
+      <div class="form-group">
+        <label for="rentPerHour">Rent per Hour (₹)</label>
+        <input type="number" id="rentPerHour" name="rentPerHour" value="{{ vehicle.rent }}" readonly class="readonly" />
+      </div>
+
+      <!-- Number of Hours -->
+      <div class="form-group">
+        <label for="hours">Number of Hours</label>
+        <input type="number" id="hours" name="bookhrs" min="1" value="1" required />
+      </div>
+
+      <!-- Total Amount -->
+      <div class="form-group">
+        <label for="totalAmount">Total Amount (₹)</label>
+        <input type="text" id="totalAmount" name="total" value="{{ vehicle.rent }}" readonly class="readonly" />
+      </div>
+      {% endfor %}
+
+      <button type="submit" class="submit-btn">Confirm Booking</button>
+      <!-- <div class="info-box">*You will be charged based on selected hours.</div> -->
+
+    </form>
+  </div>
+
+  <script>
+    const rentPerHour = document.getElementById('rentPerHour');
+    const hoursInput = document.getElementById('hours');
+    const totalAmount = document.getElementById('totalAmount');
+
+    function calculateTotal() {
+      const hours = parseInt(hoursInput.value) || 0;
+      const rent = parseInt(rentPerHour.value);
+      totalAmount.value = rent * hours;
+    }
+
+    hoursInput.addEventListener('input', calculateTotal);
+  </script>
+
+</body>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'home.html' %}
+{% block main %}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Vehicle Details</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+    }
+
+    .form-container {
+      background-color: #fff;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 500px;
+      margin: 70px auto;
+    }
+
+    .form-container h2 {
+      text-align: center;
+      color: #4a4e69;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #5c7cfa;
+    }
+
+    .form-group input[type="file"] {
+      padding: 8px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #5c7cfa;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: #4c6ef5;
+    }
+
+    @media (max-width: 500px) {
+      .form-container {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    {% if messages %}
+    {% for message in messages %}
+    <center><p class="alert alert-success">{{ message }}</p></center>
+    {% endfor %}
+    {% endif %}
+
+    <h2>Update Vehicle Details</h2>
+    <form action="{% url 'updatevehicle' id %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for vehicle in vehicles %}
+
+      <div class="form-group">
+        <label for="vehicleName">Vehicle Name</label>
+        <input type="text" id="vehicleName" name="vehicleName" value="{{ vehicle.vehiclename }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="vehicleType">Vehicle Type</label>
+        <select id="vehicleType" name="vehicleType" required>
+          <option value="">Select Type</option>
+          <option value="Car" {% if vehicle.vehicletype == "Car" %}selected{% endif %}>Car</option>
+          <option value="Bike" {% if vehicle.vehicletype == "Bike" %}selected{% endif %}>Bike</option>
+          <option value="Bus" {% if vehicle.vehicletype == "Bus" %}selected{% endif %}>Bus</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="vehicleNumber">Vehicle Number</label>
+        <input type="text" id="vehicleNumber" name="vehicleNumber" value="{{ vehicle.vehicle_number }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="rentPerHour">Rent (₹/hr)</label>
+        <input type="number" id="rentPerHour" name="rentPerHour" min="0" value="{{ vehicle.rent }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status" required>
+          <option value="Available" {% if vehicle.status == "Available" %}selected{% endif %}>Available</option>
+          <option value="Rented" {% if vehicle.status == "Rented" %}selected{% endif %}>Rented</option>
+          <option value="Maintenance" {% if vehicle.status == "Maintenance" %}selected{% endif %}>Maintenance</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="vehicleImage">Vehicle Image</label>
+        <input type="file" id="vehicleImage" name="vehicleImage" accept="image/*" />
+      </div>
+      {% endfor %}
+      <button type="submit" class="submit-btn">Update Vehicle</button>
+    </form>
+  </div>
+
+</body>
+{% endblock %}
